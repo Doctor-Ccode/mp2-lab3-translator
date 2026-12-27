@@ -5,8 +5,8 @@ TEST(Queue, empty_queue_rejects_reading)
 {
   Queue<int> q;
   EXPECT_TRUE(q.empty());
-  EXPECT_THROW(q.dequeue(), RangeError);
-  EXPECT_THROW(q.front(), RangeError);
+  EXPECT_THROW(q.dequeue(), std::out_of_range);
+  EXPECT_THROW(q.front(), std::out_of_range);
 }
 
 TEST(Queue, multiple_reads_preserve_first_element)
@@ -21,7 +21,7 @@ TEST(Queue, multiple_reads_preserve_first_element)
 
 TEST(Queue, new_elements_wait_until_output_stack_is_empty)
 {
-  Queue<String> q;
+  Queue<std::string> q;
   q.enqueue("one");
   q.enqueue("two");
   EXPECT_EQ("one", q.dequeue());
@@ -61,7 +61,7 @@ TEST(Queue, can_reuse_queue_after_multiple_transfers)
 
 TEST(CircularQueue, capacity_must_be_positive)
 {
-  EXPECT_THROW(CircularQueue<int>(0), InputError);
+  EXPECT_THROW(CircularQueue<int>(0), std::invalid_argument);
 }
 
 TEST(CircularQueue, empty_queue_rejects_reading)
@@ -69,8 +69,8 @@ TEST(CircularQueue, empty_queue_rejects_reading)
   CircularQueue<int> q(2);
   EXPECT_TRUE(q.empty());
   EXPECT_FALSE(q.full());
-  EXPECT_THROW(q.front(), RangeError);
-  EXPECT_THROW(q.dequeue(), RangeError);
+  EXPECT_THROW(q.front(), std::out_of_range);
+  EXPECT_THROW(q.dequeue(), std::out_of_range);
 }
 
 TEST(CircularQueue, overflow_preserves_contents)
@@ -79,7 +79,7 @@ TEST(CircularQueue, overflow_preserves_contents)
   q.enqueue(1);
   q.enqueue(2);
   EXPECT_TRUE(q.full());
-  EXPECT_THROW(q.enqueue(3), OverflowError);
+  EXPECT_THROW(q.enqueue(3), std::overflow_error);
   EXPECT_EQ(2u, q.size());
   EXPECT_EQ(1, q.dequeue());
   EXPECT_EQ(2, q.dequeue());
@@ -103,7 +103,7 @@ TEST(CircularQueue, tail_wraps_around_end_of_buffer)
 
 TEST(CircularQueue, single_cell_can_be_reused)
 {
-  CircularQueue<String> q(1);
+  CircularQueue<std::string> q(1);
   q.enqueue("A");
   EXPECT_EQ("A", q.dequeue());
   q.enqueue("B");

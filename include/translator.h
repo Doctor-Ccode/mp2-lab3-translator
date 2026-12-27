@@ -2,34 +2,24 @@
 #define MP2_TRANSLATOR_H
 
 #include <iostream>
+#include <stdexcept>
+#include <string>
 
-using Size = decltype(sizeof(0));
-
-struct LabError
-{
-  const char* message;
-  explicit LabError(const char* text) : message(text) {}
-};
-
-struct RangeError : LabError { using LabError::LabError; };
-struct InputError : LabError { using LabError::LabError; };
-struct OverflowError : LabError { using LabError::LabError; };
-
-inline constexpr Size MAX_VECTOR_SIZE = 100000000;
+inline constexpr std::size_t MAX_VECTOR_SIZE = 100000000;
 
 // Динамический массив. Размер и количество выделенных ячеек хранятся отдельно.
 template<class T>
 class Vector
 {
   T* data = nullptr;
-  Size length = 0;
-  Size capacity = 0;
+  std::size_t length = 0;
+  std::size_t capacity = 0;
 
 public:
-  explicit Vector(Size size = 0)
+  explicit Vector(std::size_t size = 0)
   {
     if (size > MAX_VECTOR_SIZE)
-      throw RangeError("Слишком большой размер вектора");
+      throw std::out_of_range("Слишком большой размер вектора");
     if (size != 0)
       data = new T[size]();
     length = capacity = size;
@@ -39,7 +29,7 @@ public:
 
   Vector(const Vector& other) : Vector(other.length)
   {
-    for (Size i = 0; i < length; ++i)
+    for (std::size_t i = 0; i < length; ++i)
       data[i] = other.data[i];
   }
 
@@ -57,8 +47,8 @@ public:
   void swap(Vector& other) noexcept
   {
     T* oldData = data;
-    Size oldLength = length;
-    Size oldCapacity = capacity;
+    std::size_t oldLength = length;
+    std::size_t oldCapacity = capacity;
     data = other.data;
     length = other.length;
     capacity = other.capacity;
@@ -67,46 +57,57 @@ public:
     other.capacity = oldCapacity;
   }
 
-  Size size() const noexcept { return length; }
+  std::size_t size() const noexcept { return length; }
   bool empty() const noexcept { return length == 0; }
 
   const T* begin() const noexcept { return data; }
   const T* end() const noexcept { return empty() ? data : data + length; }
 
-  T& operator[](Size i) { return data[i]; }
-  const T& operator[](Size i) const { return data[i]; }
+  T& operator[](std::size_t i) { return data[i]; }
+  const T& operator[](std::size_t i) const { return data[i]; }
 
-  T& at(Size i)
+  T& at(std::size_t i)
   {
     if (i >= length)
-      throw RangeError("Индекс за границами вектора");
+      throw std::out_of_range("Индекс за границами вектора");
     return data[i];
   }
 
-  const T& at(Size i) const
+  const T& at(std::size_t i) const
   {
     if (i >= length)
-      throw RangeError("Индекс за границами вектора");
+      throw std::out_of_range("Индекс за границами вектора");
     return data[i];
   }
 
-  T& back() { return at(length - 1); }
-  const T& back() const { return at(length - 1); }
+  T& back()
+  {
+    if (empty())
+      throw std::out_of_range("Вектор пуст");
+    return data[length - 1];
+  }
+
+  const T& back() const
+  {
+    if (empty())
+      throw std::out_of_range("Вектор пуст");
+    return data[length - 1];
+  }
 
   void push_back(const T& value)
   {
     if (length == MAX_VECTOR_SIZE)
-      throw RangeError("Достигнут предел размера вектора");
+      throw std::out_of_range("Достигнут предел размера вектора");
 
     if (length == capacity)
     {
-      Size next = capacity == 0 ? 1 : capacity * 2;
+      std::size_t next = capacity == 0 ? 1 : capacity * 2;
       if (next > MAX_VECTOR_SIZE)
         next = MAX_VECTOR_SIZE;
 
       // Временный вектор освободит память, даже если копирование прервётся.
       Vector buffer(next);
-      for (Size i = 0; i < length; ++i)
+      for (std::size_t i = 0; i < length; ++i)
         buffer[i] = data[i];
       // value может ссылаться на элемент старого массива.
       buffer[length] = value;
@@ -121,7 +122,7 @@ public:
   void pop_back()
   {
     if (empty())
-      throw RangeError("Вектор пуст");
+      throw std::out_of_range("Вектор пуст");
     data[length - 1] = T{};
     --length;
   }
@@ -130,7 +131,7 @@ public:
   {
     if (length != other.length)
       return false;
-    for (Size i = 0; i < length; ++i)
+    for (std::size_t i = 0; i < length; ++i)
       if (!(data[i] == other.data[i]))
         return false;
     return true;
@@ -140,7 +141,7 @@ public:
 
   friend std::ostream& operator<<(std::ostream& stream, const Vector& v)
   {
-    for (Size i = 0; i < v.size(); ++i)
+    for (std::size_t i = 0; i < v.size(); ++i)
       stream << v[i] << ' ';
     return stream;
   }
@@ -153,9 +154,14 @@ class Stack
 
 public:
   bool empty() const noexcept { return elements.empty(); }
-  Size size() const noexcept { return elements.size(); }
+  std::size_t size() const noexcept { return elements.size(); }
   void push(const T& value) { elements.push_back(value); }
-  const T& top() const { return elements.back(); }
+  const T& top() const
+  {
+    if (empty())
+      throw std::out_of_range("Стек пуст");
+    return elements.back();
+  }
 
   T pop()
   {
@@ -174,6 +180,8 @@ class Queue
 
   void prepareOutput()
   {
+    if (empty())
+      throw std::out_of_range("Очередь пуста");
     if (!output.empty())
       return;
 
@@ -186,7 +194,7 @@ class Queue
 
 public:
   bool empty() const noexcept { return input.empty() && output.empty(); }
-  Size size() const noexcept { return input.size() + output.size(); }
+  std::size_t size() const noexcept { return input.size() + output.size(); }
   void enqueue(const T& value) { input.push(value); }
 
   const T& front()
@@ -207,14 +215,14 @@ template<class T>
 class CircularQueue
 {
   Vector<T> buffer;
-  Size head = 0;
-  Size count = 0;
+  std::size_t head = 0;
+  std::size_t count = 0;
 
 public:
-  explicit CircularQueue(Size capacity = 10) : buffer(capacity)
+  explicit CircularQueue(std::size_t capacity = 10) : buffer(capacity)
   {
     if (capacity == 0)
-      throw InputError("Ёмкость очереди должна быть положительной");
+      throw std::invalid_argument("Ёмкость очереди должна быть положительной");
   }
 
   CircularQueue(const CircularQueue&) = default;
@@ -234,14 +242,14 @@ public:
     return *this;
   }
 
-  Size size() const noexcept { return count; }
+  std::size_t size() const noexcept { return count; }
   bool empty() const noexcept { return count == 0; }
   bool full() const noexcept { return count == buffer.size(); }
 
   void enqueue(const T& value)
   {
     if (full())
-      throw OverflowError("Очередь заполнена");
+      throw std::overflow_error("Очередь заполнена");
     buffer[(head + count) % buffer.size()] = value;
     ++count;
   }
@@ -249,7 +257,7 @@ public:
   const T& front() const
   {
     if (empty())
-      throw RangeError("Очередь пуста");
+      throw std::out_of_range("Очередь пуста");
     return buffer[head];
   }
 
@@ -260,54 +268,6 @@ public:
     head = (head + 1) % buffer.size();
     --count;
     return value;
-  }
-};
-
-// Строка хранит символы и завершающий ноль в собственном векторе.
-class String
-{
-  Vector<char> chars;
-
-public:
-  String() = default;
-  String(const char* text)
-  {
-    while (*text)
-      *this += *text++;
-  }
-
-  Size size() const { return chars.empty() ? 0 : chars.size() - 1; }
-  bool empty() const { return size() == 0; }
-  const char* c_str() const { return chars.empty() ? "" : chars.begin(); }
-  char operator[](Size i) const { return c_str()[i]; }
-
-  String& operator+=(char c)
-  {
-    if (chars.empty())
-      chars.push_back('\0');
-    chars.push_back('\0');
-    chars[chars.size() - 2] = c;
-    return *this;
-  }
-
-  String& operator+=(const String& other)
-  {
-    const Size n = other.size();
-    for (Size i = 0; i < n; ++i)
-      *this += other[i];
-    return *this;
-  }
-
-  friend bool operator==(const String& a, const String& b)
-  {
-    return a.chars == b.chars;
-  }
-
-  friend bool operator!=(const String& a, const String& b) { return !(a == b); }
-
-  friend std::ostream& operator<<(std::ostream& stream, const String& value)
-  {
-    return stream << value.c_str();
   }
 };
 
@@ -330,13 +290,11 @@ class Translator
     return 0;
   }
 
-  static String operation(char op)
+  static std::string operation(char op)
   {
     if (op == '~') return "u-";
     if (op == '#') return "u+";
-    String token;
-    token += op;
-    return token;
+    return std::string(1, op);
   }
 
   static constexpr int maxInt = static_cast<int>(~0u >> 1);
@@ -345,18 +303,18 @@ class Translator
   static int checked(long long value)
   {
     if (value < minInt || value > maxInt)
-      throw OverflowError("Результат не помещается в int");
+      throw std::overflow_error("Результат не помещается в int");
     return static_cast<int>(value);
   }
 
-  static int readNumber(const String& token, bool negative)
+  static int readNumber(const std::string& token, bool negative)
   {
     long long value = 0;
-    for (Size i = 0; i < token.size(); ++i)
+    for (std::size_t i = 0; i < token.size(); ++i)
     {
       value = value * 10 + (token[i] - '0');
       if (value > -static_cast<long long>(minInt))
-        throw OverflowError("Слишком большое число");
+        throw std::overflow_error("Слишком большое число");
     }
     return checked(negative ? -value : value);
   }
@@ -370,20 +328,20 @@ class Translator
       case '*': return checked(left * right);
       case '/':
         if (right == 0)
-          throw InputError("Деление на ноль");
+          throw std::invalid_argument("Деление на ноль");
         return checked(left / right);
-      default: throw InputError("Неизвестная операция");
+      default: throw std::invalid_argument("Неизвестная операция");
     }
   }
 
 public:
-  static Queue<String> Translate(const String& expression)
+  static Queue<std::string> Translate(const std::string& expression)
   {
-    Queue<String> result;
+    Queue<std::string> result;
     Stack<char> operations;
     bool needOperand = true;
 
-    for (Size i = 0; i < expression.size(); )
+    for (std::size_t i = 0; i < expression.size(); )
     {
       const char c = expression[i++];
       if (c == ' ' || (c >= '\t' && c <= '\r'))
@@ -392,41 +350,40 @@ public:
       if (digit(c) || letter(c))
       {
         if (!needOperand)
-          throw InputError("Между операндами пропущен знак операции");
-        String token;
-        token += c;
+          throw std::invalid_argument("Между операндами пропущен знак операции");
+        const std::size_t start = i - 1;
         if (digit(c))
           while (i < expression.size() && digit(expression[i]))
-            token += expression[i++];
-        result.enqueue(token);
+            ++i;
+        result.enqueue(expression.substr(start, i - start));
         needOperand = false;
       }
       else if (c == '(')
       {
         if (!needOperand)
-          throw InputError("Перед скобкой пропущен знак операции");
+          throw std::invalid_argument("Перед скобкой пропущен знак операции");
         operations.push('(');
       }
       else if (c == ')')
       {
         if (needOperand)
-          throw InputError("Перед закрывающей скобкой нет операнда");
+          throw std::invalid_argument("Перед закрывающей скобкой нет операнда");
         while (!operations.empty() && operations.top() != '(')
           result.enqueue(operation(operations.pop()));
         if (operations.empty())
-          throw InputError("Нет открывающей скобки");
+          throw std::invalid_argument("Нет открывающей скобки");
         operations.pop();
       }
       else
       {
         if (c != '+' && c != '-' && c != '*' && c != '/')
-          throw InputError("Недопустимый символ");
+          throw std::invalid_argument(std::string("Недопустимый символ ") + c);
 
         // Знак в начале выражения или после операции относится к одному аргументу.
         if (needOperand)
         {
           if (c != '+' && c != '-')
-            throw InputError("Нет левого операнда");
+            throw std::invalid_argument("Нет левого операнда");
           operations.push(c == '-' ? '~' : '#');
           continue;
         }
@@ -438,20 +395,20 @@ public:
     }
 
     if (needOperand)
-      throw InputError("Ожидался операнд");
+      throw std::invalid_argument("Ожидался операнд");
     while (!operations.empty())
     {
       if (operations.top() == '(')
-        throw InputError("Нет закрывающей скобки");
+        throw std::invalid_argument("Нет закрывающей скобки");
       result.enqueue(operation(operations.pop()));
     }
     return result;
   }
 
-  static String ToRPN(const String& expression)
+  static std::string ToRPN(const std::string& expression)
   {
     auto tokens = Translate(expression);
-    String text;
+    std::string text;
     while (!tokens.empty())
     {
       if (!text.empty())
@@ -460,12 +417,6 @@ public:
     }
     return text;
   }
-
-  struct Variable
-  {
-    char name;
-    int value;
-  };
 
   template<class Variables>
   static bool FindVariable(const Variables& vars, char symbol, int& result)
@@ -481,15 +432,15 @@ public:
     return false;
   }
 
-  // Выражение может содержать 52 разные латинские буквы.
-  template<class Variables = Variable[52]>
-  static int Evaluate(const String& expression, const Variables& vars = {})
+  // В каждой строке таблицы хранятся код буквы и её значение.
+  template<class Variables = int[52][2]>
+  static int Evaluate(const std::string& expression, const Variables& vars = {})
   {
     auto tokens = Translate(expression);
     Stack<int> values;
     while (!tokens.empty())
     {
-      const String token = tokens.dequeue();
+      const std::string token = tokens.dequeue();
       if (digit(token[0]))
       {
         const bool negative = !tokens.empty() && tokens.front() == "u-";
@@ -506,7 +457,7 @@ public:
       {
         int value;
         if (!FindVariable(vars, token[0], value))
-          throw InputError("Не задано значение переменной");
+          throw std::invalid_argument("Не задана переменная " + token);
         values.push(value);
       }
       else

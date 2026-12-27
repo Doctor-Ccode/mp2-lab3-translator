@@ -18,7 +18,7 @@ TEST(Vector, numeric_elements_are_initialized_with_zero)
 
 TEST(Vector, rejects_excessive_size)
 {
-  EXPECT_THROW(Vector<int>(MAX_VECTOR_SIZE + 1), RangeError);
+  EXPECT_THROW(Vector<int>(MAX_VECTOR_SIZE + 1), std::out_of_range);
 }
 
 TEST(Vector, at_checks_both_const_and_mutable_access)
@@ -27,15 +27,15 @@ TEST(Vector, at_checks_both_const_and_mutable_access)
   v.at(1) = 17;
   const Vector<int>& view = v;
   EXPECT_EQ(17, view.at(1));
-  EXPECT_THROW(v.at(2), RangeError);
-  EXPECT_THROW(view.at(2), RangeError);
+  EXPECT_THROW(v.at(2), std::out_of_range);
+  EXPECT_THROW(view.at(2), std::out_of_range);
 }
 
 TEST(Vector, back_and_pop_on_empty_vector_throw)
 {
   Vector<int> v;
-  EXPECT_THROW(v.back(), RangeError);
-  EXPECT_THROW(v.pop_back(), RangeError);
+  EXPECT_THROW(v.back(), std::out_of_range);
+  EXPECT_THROW(v.pop_back(), std::out_of_range);
 }
 
 TEST(Vector, growing_keeps_all_elements_in_order)
@@ -54,7 +54,7 @@ TEST(Vector, growing_keeps_all_elements_in_order)
 
 TEST(Vector, can_append_own_element_during_reallocation)
 {
-  Vector<String> v(1);
+  Vector<std::string> v(1);
   v[0] = "first";
   v.push_back(v[0]);
   EXPECT_EQ("first", v.back());

@@ -24,7 +24,7 @@ TEST(Translator, parentheses_change_order)
 
 TEST(Translator, nested_parentheses_and_variables)
 {
-  const Translator::Variable vars[] = {{'a', 2}, {'b', 8}, {'c', 5}, {'d', 4}};
+  const int vars[][2] = {{'a', 2}, {'b', 8}, {'c', 5}, {'d', 4}};
   EXPECT_EQ("a b c - d 1 + * +", Translator::ToRPN("a+((b-c)*(d+1))"));
   EXPECT_EQ(17, Translator::Evaluate("a+((b-c)*(d+1))", vars));
 }
@@ -46,9 +46,7 @@ TEST(Translator, single_operand_is_valid)
 {
   EXPECT_EQ(42, Translator::Evaluate("((42))"));
   EXPECT_EQ(-6, Translator::Evaluate("x", {{'x', -6}}));
-  Vector<Translator::Variable> vars;
-  vars.push_back({'x', 7});
-  vars.push_back({'X', -2});
+  const int vars[][2] = {{'x', 7}, {'X', -2}};
   EXPECT_EQ(12, Translator::Evaluate("x + X + x", vars));
 }
 
@@ -69,51 +67,51 @@ TEST(Translator, integer_division_truncates_towards_zero)
 
 TEST(Translator, rejects_empty_input_and_empty_group)
 {
-  EXPECT_THROW(Translator::Translate(""), InputError);
-  EXPECT_THROW(Translator::Translate("   "), InputError);
-  EXPECT_THROW(Translator::Translate("1 + ()"), InputError);
+  EXPECT_THROW(Translator::Translate(""), std::invalid_argument);
+  EXPECT_THROW(Translator::Translate("   "), std::invalid_argument);
+  EXPECT_THROW(Translator::Translate("1 + ()"), std::invalid_argument);
 }
 
 TEST(Translator, rejects_unbalanced_parentheses)
 {
-  EXPECT_THROW(Translator::ToRPN("(1+2"), InputError);
-  EXPECT_THROW(Translator::ToRPN("1+2)"), InputError);
+  EXPECT_THROW(Translator::ToRPN("(1+2"), std::invalid_argument);
+  EXPECT_THROW(Translator::ToRPN("1+2)"), std::invalid_argument);
 }
 
 TEST(Translator, rejects_missing_operators)
 {
-  EXPECT_THROW(Translator::ToRPN("a b"), InputError);
-  EXPECT_THROW(Translator::ToRPN("2(3+4)"), InputError);
-  EXPECT_THROW(Translator::ToRPN("(1)2"), InputError);
+  EXPECT_THROW(Translator::ToRPN("a b"), std::invalid_argument);
+  EXPECT_THROW(Translator::ToRPN("2(3+4)"), std::invalid_argument);
+  EXPECT_THROW(Translator::ToRPN("(1)2"), std::invalid_argument);
 }
 
 TEST(Translator, rejects_missing_operands)
 {
-  EXPECT_THROW(Translator::ToRPN("1+"), InputError);
-  EXPECT_THROW(Translator::ToRPN("*2"), InputError);
-  EXPECT_THROW(Translator::ToRPN("2*/3"), InputError);
+  EXPECT_THROW(Translator::ToRPN("1+"), std::invalid_argument);
+  EXPECT_THROW(Translator::ToRPN("*2"), std::invalid_argument);
+  EXPECT_THROW(Translator::ToRPN("2*/3"), std::invalid_argument);
 }
 
 TEST(Translator, rejects_unknown_symbols)
 {
-  EXPECT_THROW(Translator::ToRPN("a$1"), InputError);
+  EXPECT_THROW(Translator::ToRPN("a$1"), std::invalid_argument);
 }
 
 TEST(Translator, detects_undefined_variable)
 {
-  EXPECT_THROW(Translator::Evaluate("1+x"), InputError);
+  EXPECT_THROW(Translator::Evaluate("1+x"), std::invalid_argument);
 }
 
 TEST(Translator, detects_zero_divisor_after_evaluation)
 {
-  EXPECT_THROW(Translator::Evaluate("15/(3-3)"), InputError);
+  EXPECT_THROW(Translator::Evaluate("15/(3-3)"), std::invalid_argument);
 }
 
 TEST(Translator, checks_integer_limits)
 {
   EXPECT_EQ(-2147483647 - 1, Translator::Evaluate("-2147483648"));
-  EXPECT_THROW(Translator::Evaluate("2147483647+1"), OverflowError);
-  EXPECT_THROW(Translator::Evaluate("2147483647*2"), OverflowError);
-  EXPECT_THROW(Translator::Evaluate("-2147483648/-1"), OverflowError);
-  EXPECT_THROW(Translator::Evaluate("999999999999999999999999"), OverflowError);
+  EXPECT_THROW(Translator::Evaluate("2147483647+1"), std::overflow_error);
+  EXPECT_THROW(Translator::Evaluate("2147483647*2"), std::overflow_error);
+  EXPECT_THROW(Translator::Evaluate("-2147483648/-1"), std::overflow_error);
+  EXPECT_THROW(Translator::Evaluate("999999999999999999999999"), std::overflow_error);
 }
