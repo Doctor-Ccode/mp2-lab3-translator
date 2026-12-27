@@ -65,9 +65,9 @@ TEST(Vector, copy_has_independent_storage)
   Vector<int> a(2);
   a[1] = 15;
   Vector<int> b(a);
-  EXPECT_TRUE(a == b);
+  EXPECT_EQ(a, b);
   b[1] = 9;
-  EXPECT_TRUE(a != b);
+  EXPECT_NE(a, b);
   EXPECT_EQ(15, a[1]);
 }
 
@@ -79,7 +79,7 @@ TEST(Vector, assignment_replaces_contents_and_size)
   b.pop_back();
   ASSERT_EQ(1u, a.size());
   EXPECT_EQ(8, a[0]);
-  EXPECT_TRUE(a != b);
+  EXPECT_NE(a, b);
 }
 
 TEST(Vector, move_transfers_contents_and_source_can_be_reused)
@@ -102,6 +102,6 @@ TEST(Vector, writes_elements_to_stream)
   v[0] = 3;
   v[1] = 7;
   testing::Message stream;
-  operator<<(stream, v);
+  stream << v;
   EXPECT_EQ("3 7 ", stream.GetString());
 }

@@ -1,6 +1,8 @@
 #ifndef MP2_TRANSLATOR_H
 #define MP2_TRANSLATOR_H
 
+#include <iostream>
+
 using Size = decltype(sizeof(0));
 
 struct LabError
@@ -136,8 +138,7 @@ public:
 
   bool operator!=(const Vector& other) const { return !(*this == other); }
 
-  template<class Stream>
-  friend Stream& operator<<(Stream& stream, const Vector& v)
+  friend std::ostream& operator<<(std::ostream& stream, const Vector& v)
   {
     for (Size i = 0; i < v.size(); ++i)
       stream << v[i] << ' ';
@@ -303,6 +304,11 @@ public:
   }
 
   friend bool operator!=(const String& a, const String& b) { return !(a == b); }
+
+  friend std::ostream& operator<<(std::ostream& stream, const String& value)
+  {
+    return stream << value.c_str();
+  }
 };
 
 // Алгоритм сортировочной станции. В выходную очередь попадают готовые

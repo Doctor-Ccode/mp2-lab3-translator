@@ -12,7 +12,7 @@ int main()
       expression += c;
 
     const String rpn = Translator::ToRPN(expression);
-    std::cout << "Обратная польская запись: " << rpn.c_str() << '\n';
+    std::cout << "Обратная польская запись: " << rpn << '\n';
 
     Vector<Translator::Variable> vars;
     for (Size i = 0; i < expression.size(); ++i)
