@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.15)
+project(translator LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
+add_subdirectory(include)
+add_subdirectory(samples)
+include(CTest)
+if(BUILD_TESTING)
+  add_subdirectory(gtest)
+  add_subdirectory(test)
+endif()
