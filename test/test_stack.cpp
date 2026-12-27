@@ -10,7 +10,7 @@ TEST(Stack, starts_empty)
 
 TEST(Stack, top_does_not_remove_element)
 {
-  Stack<std::string> s;
+  Stack<String> s;
   s.push("first");
   s.push("last");
   EXPECT_EQ("last", s.top());
@@ -32,8 +32,8 @@ TEST(Stack, pops_in_reverse_order)
 TEST(Stack, cannot_read_empty_stack)
 {
   Stack<int> s;
-  EXPECT_THROW(s.top(), std::out_of_range);
-  EXPECT_THROW(s.pop(), std::out_of_range);
+  EXPECT_THROW(s.top(), RangeError);
+  EXPECT_THROW(s.pop(), RangeError);
 }
 
 TEST(Stack, can_push_after_removing_last_element)

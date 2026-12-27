@@ -1,43 +1,45 @@
 #include "translator.h"
-
 #include <iostream>
-#include <sstream>
 
 int main()
 {
-  std::cout << "Введите выражение (например, a + 12 * (b - 3))\n";
-  std::string expression;
-  if (!std::getline(std::cin, expression))
-    return 1;
-
   try
   {
-    const std::string rpn = Translator::ToRPN(expression);
-    std::cout << "Обратная польская запись: " << rpn << '\n';
+    std::cout << "Введите выражение (например, a + 12 * (b - 3))\n";
+    String expression;
+    char c;
+    while (std::cin.get(c) && c != '\n')
+      expression += c;
 
-    std::map<char, int> vars;
-    for (char c : expression)
+    const String rpn = Translator::ToRPN(expression);
+    std::cout << "Обратная польская запись: " << rpn.c_str() << '\n';
+
+    Vector<Translator::Variable> vars;
+    for (Size i = 0; i < expression.size(); ++i)
     {
-      if ((('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')) && !vars.count(c))
-      {
-        std::cout << c << " = ";
-        std::string line;
-        std::getline(std::cin, line);
-        std::istringstream input(line);
-        int value;
-        char extra;
-        if (!(input >> value) || (input >> extra))
-          throw std::invalid_argument("Ожидалось целое число");
-        vars[c] = value;
-      }
+      c = expression[i];
+      if (!(('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')))
+        continue;
+      int value;
+      if (Translator::FindVariable(vars, c, value))
+        continue;
+
+      std::cout << c << " = ";
+      if (!(std::cin >> value))
+        throw InputError("Ожидалось целое число");
+      char rest;
+      while (std::cin.get(rest) && rest != '\n')
+        if (rest != ' ' && rest != '\t' && rest != '\r')
+          throw InputError("Ожидалось целое число");
+      vars.push_back({c, value});
     }
 
     const int value = Translator::Evaluate(expression, vars);
     std::cout << "Результат: " << value << '\n';
   }
-  catch (const std::exception& e)
+  catch (const LabError& e)
   {
-    std::cerr << "Ошибка: " << e.what() << '\n';
+    std::cerr << "Ошибка: " << e.message << '\n';
     return 1;
   }
 }
